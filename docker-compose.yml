@@ -1,0 +1,177 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database (Local alternative to Supabase)
+  postgres:
+    image: postgres:15-alpine
+    container_name: certifyme-db
+    environment:
+      POSTGRES_USER: ${DB_USER:-certifyme}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-certifyme123}
+      POSTGRES_DB: ${DB_NAME:-certifyme_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-certifyme}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - certifyme-network
+
+  # Redis Cache (for session management and caching)
+  redis:
+    image: redis:7-alpine
+    container_name: certifyme-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - certifyme-network
+
+  # Backend API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: certifyme-backend
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-certifyme}:${DB_PASSWORD:-certifyme123}@postgres:5432/${DB_NAME:-certifyme_db}
+      REDIS_URL: redis://redis:6379/0
+      GITLAB_CLIENT_ID: ${GITLAB_CLIENT_ID}
+      GITLAB_CLIENT_SECRET: ${GITLAB_CLIENT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-here}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_KEY: ${SUPABASE_KEY}
+      ENV: development
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./shared:/app/shared
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - certifyme-network
+
+  # Frontend Streamlit Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: certifyme-frontend
+    environment:
+      API_BASE_URL: http://backend:8000
+      STREAMLIT_SERVER_PORT: 8501
+      STREAMLIT_SERVER_ADDRESS: 0.0.0.0
+      GITLAB_CLIENT_ID: ${GITLAB_CLIENT_ID}
+      GITLAB_REDIRECT_URI: ${GITLAB_REDIRECT_URI:-http://localhost:8501/auth/callback}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/app
+      - ./shared:/app/shared
+    depends_on:
+      - backend
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    networks:
+      - certifyme-network
+
+  # MinIO (S3-compatible storage for local development)
+  minio:
+    image: minio/minio:latest
+    container_name: certifyme-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - certifyme-network
+
+  # Mailhog (Email testing for local development)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: certifyme-mailhog
+    ports:
+      - "1025:1025"  # SMTP server
+      - "8025:8025"  # Web UI
+    networks:
+      - certifyme-network
+
+  # pgAdmin (Database management UI)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: certifyme-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@certifyme.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - certifyme-network
+
+  # Nginx Reverse Proxy (Optional - for production-like setup)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: certifyme-nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./deployment/nginx/nginx.conf:/etc/nginx/nginx.conf
+  #     - ./deployment/nginx/ssl:/etc/nginx/ssl
+  #   depends_on:
+  #     - frontend
+  #     - backend
+  #   networks:
+  #     - certifyme-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  minio_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  certifyme-network:
+    driver: bridge
+
+# Health check and startup order notes:
+# 1. Database starts first and must be healthy
+# 2. Redis starts and must be healthy
+# 3. Backend waits for both database and redis
+# 4. Frontend waits for backend to be ready
+# 5. Other services (minio, mailhog, pgadmin) can start independently

@@ -1,35 +1,68 @@
+<div align="center">
+  
 # 🎓 CertifyMe
-> **Recognize. Reward. Verify.**
+
+### *Recognize. Reward. Verify.*
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-in%20development-yellow.svg)]()
 [![GitLab](https://img.shields.io/badge/GitLab-OAuth-orange.svg)]()
 [![Supabase](https://img.shields.io/badge/Supabase-Database-green.svg)]()
+[![Python](https://img.shields.io/badge/Python-3.11+-success.svg)]()
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-ff4b4b.svg)]()
 
-A lightweight, scalable platform for issuing, verifying, and sharing digital certificates for workshops, cohorts, and communities.
+**A lightweight platform for issuing & verifying digital certificates**
 
-## 📋 Table of Contents
-- [🌟 Why CertifyMe?](#-why-certifyme)
-- [🏗️ System Architecture](#️-system-architecture)
-- [🧩 Features](#-features)
-- [⚙️ Tech Stack](#️-tech-stack)
-- [🚀 Quick Start](#-quick-start)
-- [📦 Project Structure](#-project-structure)
-- [🔄 Workflow](#-workflow)
-- [🛠️ Development](#️-development)
-- [📊 Roadmap](#-roadmap)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
+[Features](#-key-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [Roadmap](#-roadmap) • [Contributing](CONTRIBUTING.md)
 
-## 🌟 Why CertifyMe?
+</div>
 
-- ✅ **Simple & Memorable**: Professional yet friendly platform for digital certification
-- 🔧 **Highly Extensible**: Easy to brand and extend (CertifyMe for SoAI, BharatVerse, etc.)
-- 🎯 **Clear Purpose**: Instant recognition as a certification platform
-- 🚀 **Scalable Architecture**: Grow from single org to multi-tenant platform
-- 🔒 **Secure & Verifiable**: QR codes and unique IDs for authenticity
+---
 
-## 🏗️ System Architecture
+## 🎯 What is CertifyMe?
+
+<div align="center">
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│   👨‍🎓 Participants  ──────▶  🎓 Certificates  ──────▶  ✅ Verify │
+│                                                             │
+│   Login → Attend → Receive → Share → Verify Anywhere       │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Simple** • **Secure** • **Scalable**
+
+</div>
+
+## 🌟 Key Features
+
+<table>
+<tr>
+<td width="50%">
+
+### 🎯 For Participants
+- 🔐 **GitLab Login** - One-click access
+- 📊 **Dashboard** - Track your achievements
+- 📜 **Certificates** - Download anytime
+- 🏆 **Badges** - Share on LinkedIn
+
+</td>
+<td width="50%">
+
+### 👨‍💼 For Organizers
+- 📝 **Session Management** - Create & manage
+- ✔️ **Attendance Tracking** - Mark completions
+- 📧 **Bulk Generation** - Issue at scale
+- 📈 **Analytics** - Track engagement
+
+</td>
+</tr>
+</table>
+
+## 🏗️ Architecture
 
 ### High-Level Architecture
 
