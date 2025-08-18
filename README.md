@@ -64,80 +64,47 @@
 
 ## 🏗️ Architecture
 
-### High-Level Architecture
+<div align="center">
+
+### 🔄 How It Works
 
 ```mermaid
-graph TB
-    subgraph "Frontend Layer"
-        A[Streamlit App<br/>Dashboard & Admin Panel]
-        B[Public Verification Page]
-    end
+graph LR
+    A[👨‍🎓 Participant] -->|Login| B[🔐 GitLab OAuth]
+    B --> C[📊 Dashboard]
+    C --> D[🏆 Earn Certificate]
+    D --> E[📥 Download PDF]
+    E --> F[🔗 Share with QR]
+    F --> G[✅ Anyone Can Verify]
     
-    subgraph "Authentication"
-        C[GitLab OAuth]
-        D[Session Management]
-    end
-    
-    subgraph "Backend Services"
-        E[API Gateway]
-        F[Certificate Service]
-        G[Notification Service]
-        H[Analytics Service]
-    end
-    
-    subgraph "Data Layer"
-        I[(Supabase<br/>PostgreSQL)]
-        J[Supabase Storage<br/>PDFs & Badges]
-    end
-    
-    subgraph "External Services"
-        K[Email Service]
-        L[QR Generator]
-    end
-    
-    A --> C
-    C --> D
-    D --> E
-    B --> E
-    E --> F
-    E --> G
-    E --> H
-    F --> L
-    F --> I
-    F --> J
-    G --> K
-    G --> I
-    H --> I
+    style A fill:#e1f5fe
+    style D fill:#c8e6c9
+    style G fill:#fff9c4
 ```
 
-### Component Interaction Flow
+### 🏛️ System Components
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                           User Journey                              │
-├─────────────────────────────────────────────────────────────────────┤
+┌─────────────────────────────────────────────────────────────────┐
+│                         CertifyMe Architecture                      │
+├─────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐    │
-│  │  Login   │───▶│Dashboard │───▶│ Attend   │───▶│ Receive  │    │
-│  │ GitLab   │    │   View   │    │ Session  │    │ Certificate│   │
-│  └──────────┘    └──────────┘    └──────────┘    └──────────┘    │
-│       │               │               │               │            │
-│       ▼               ▼               ▼               ▼            │
-│  ┌──────────────────────────────────────────────────────────┐     │
-│  │                    Backend Services                      │     │
-│  │  ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐       │     │
-│  │  │  Auth  │  │Session │  │  Cert  │  │ Verify │       │     │
-│  │  │Service │  │Manager │  │Generator│  │Service │       │     │
-│  │  └────────┘  └────────┘  └────────┘  └────────┘       │     │
-│  └──────────────────────────────────────────────────────────┘     │
-│                           │                                        │
-│                           ▼                                        │
-│                    ┌─────────────┐                                │
-│                    │  Database   │                                │
-│                    │  Supabase   │                                │
-│                    └─────────────┘                                │
-└─────────────────────────────────────────────────────────────────────┘
+│  🔵 Frontend          🔴 Backend           🟢 Database            │
+│  ┌───────────────┐   ┌───────────────┐   ┌───────────────┐    │
+│  │  Streamlit   │   │   FastAPI   │   │   Supabase  │    │
+│  │  Dashboard   │◀──▶│   Services  │◀──▶│  PostgreSQL │    │
+│  │  Admin Panel │   │   Auth API  │   │   Storage   │    │
+│  └───────────────┘   └───────────────┘   └───────────────┘    │
+│                                                                     │
+│  🟡 Services                                                       │
+│  ┌──────────────────────────────────────────────────────┐    │
+│  │ 🔐 Auth  │ 📄 Certificates │ 📧 Email │ 📈 Analytics │    │
+│  └──────────────────────────────────────────────────────┘    │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+</div>
 
 ## 🧩 Features
 
@@ -162,68 +129,55 @@ graph TB
 
 ## ⚙️ Tech Stack
 
-```yaml
-Frontend:
-  Primary: Streamlit (MVP)
-  Future: Next.js / SvelteKit
-  Styling: Tailwind CSS
+<div align="center">
 
-Authentication:
-  Provider: GitLab OAuth
-  Manager: Supabase Auth
+| Layer | Technology | Purpose |
+|-------|------------|----------|
+| 🌐 **Frontend** | Streamlit | Dashboard & Admin UI |
+| 🔐 **Auth** | GitLab OAuth | Secure Authentication |
+| ⚙️ **Backend** | FastAPI + Python | REST APIs |
+| 🗃️ **Database** | PostgreSQL (Supabase) | Data Storage |
+| 📄 **Certificates** | ReportLab + QRCode | PDF Generation |
+| ☁️ **Storage** | Supabase Storage | File Management |
+| 📦 **Deployment** | Docker + K8s | Containerization |
 
-Backend:
-  Language: Python 3.11+
-  Framework: FastAPI
-  Database: PostgreSQL (Supabase)
-
-Services:
-  Certificate Generation:
-    - ReportLab (PDF creation)
-    - qrcode (QR generation)
-    - Pillow (Image processing)
-  
-  Storage:
-    - Supabase Storage
-    - Future: AWS S3
-
-Deployment:
-  Containerization: Docker
-  Orchestration: Kubernetes (production)
-  CI/CD: GitLab CI
-```
+</div>
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.11+
-- Node.js 18+ (for future frontend)
-- Docker & Docker Compose
-- GitLab OAuth Application credentials
-- Supabase account
+- 🐍 Python 3.11+
+- 🐳 Docker & Docker Compose
+- 🔑 GitLab OAuth credentials
+- ☁️ Supabase account
 
-### Installation
-
+### 🏃 Run with Docker (Recommended)
 ```bash
-# Clone the repository
+# Clone & Navigate
 git clone https://gitlab.com/soai/certifyme.git
 cd certifyme
 
-# Set up Python virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Set up environment variables
+# Setup Environment
 cp .env.example .env
 # Edit .env with your credentials
 
-# Run database migrations
-python scripts/migrate.py
+# Start Everything
+docker-compose up -d
 
-# Start the application
+# Access
+# 🌐 Frontend: http://localhost:8501
+# 🔧 Backend: http://localhost:8000
+# 📧 Mail: http://localhost:8025
+```
+
+### 💻 Local Development
+```bash
+# Setup Python Environment
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+
+# Install & Run
+pip install -r requirements.txt
 streamlit run frontend/app.py
 ```
 
@@ -231,245 +185,101 @@ streamlit run frontend/app.py
 
 ```
 certifyme/
-│
-├── 📁 frontend/                 # Frontend application
-│   ├── app.py                  # Main Streamlit app
-│   ├── pages/                  # Streamlit pages
-│   ├── components/             # Reusable UI components
-│   └── README.md              # Frontend documentation
-│
-├── 📁 backend/                  # Backend services
-│   ├── api/                   # API endpoints
-│   │   ├── auth/             # Authentication endpoints
-│   │   ├── certificates/     # Certificate endpoints
-│   │   └── sessions/         # Session management
-│   │
-│   └── services/              # Business logic services
-│       ├── auth/             # Auth service
-│       ├── certificate/      # Certificate generation
-│       ├── storage/          # File storage service
-│       └── notification/     # Email/notification service
-│
-├── 📁 database/                 # Database related
-│   ├── migrations/            # Database migrations
-│   ├── seeds/                # Seed data
-│   └── schema.sql            # Database schema
-│
-├── 📁 shared/                   # Shared utilities
-│   ├── utils/                # Utility functions
-│   └── types/                # Type definitions
-│
-├── 📁 config/                   # Configuration files
-│   ├── settings.py           # App settings
-│   └── constants.py          # Constants
-│
-├── 📁 tests/                    # Test suite
-│   ├── unit/                 # Unit tests
-│   └── integration/          # Integration tests
-│
-├── 📁 docs/                     # Documentation
-│   ├── api/                  # API documentation
-│   ├── architecture/         # Architecture docs
-│   └── deployment/           # Deployment guides
-│
-├── 📁 deployment/               # Deployment configs
-│   ├── docker/               # Docker files
-│   └── kubernetes/           # K8s manifests
-│
-├── 📁 scripts/                  # Utility scripts
-│   ├── setup.sh              # Setup script
-│   └── migrate.py            # Migration runner
-│
-├── .env.example               # Environment variables template
-├── .gitignore                # Git ignore file
-├── docker-compose.yml        # Docker compose config
-├── requirements.txt          # Python dependencies
-├── package.json             # Node dependencies (future)
-├── CONTRIBUTING.md          # Contribution guidelines
-├── LICENSE                  # License file
-└── README.md               # This file
+├── 🌐 frontend/          # Streamlit Dashboard
+├── ⚙️ backend/           # FastAPI Services  
+├── 🗃️ database/          # PostgreSQL Schema
+├── 🧩 tests/             # Test Suite
+├── 📚 docs/              # Documentation
+├── 🐳 deployment/        # Docker/K8s Configs
+├── 🔧 scripts/           # Utility Scripts
+└── 📄 config files      # .env, docker-compose, etc.
 ```
 
-## 🔄 Workflow
-
-### Certificate Generation Flow
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant F as Frontend
-    participant A as Auth Service
-    participant C as Certificate Service
-    participant D as Database
-    participant S as Storage
-    participant E as Email Service
-
-    U->>F: Complete Session
-    F->>A: Verify User
-    A->>F: Auth Token
-    F->>C: Request Certificate
-    C->>D: Check Completion
-    D->>C: Completion Status
-    C->>C: Generate PDF + QR
-    C->>S: Store Certificate
-    S->>C: Storage URL
-    C->>D: Save Cert Record
-    C->>E: Send Email
-    E->>U: Certificate Email
-    C->>F: Certificate URL
-    F->>U: Download Link
-```
-
-### Verification Flow
-
-```
-┌──────────────────────────────────────────────────────┐
-│                 Certificate Verification              │
-├──────────────────────────────────────────────────────┤
-│                                                      │
-│   Public User                   System              │
-│       │                           │                 │
-│       ├──── Scan QR / Enter ID ──▶│                 │
-│       │                           │                 │
-│       │                     ┌─────▼─────┐          │
-│       │                     │  Verify   │          │
-│       │                     │  Service  │          │
-│       │                     └─────┬─────┘          │
-│       │                           │                 │
-│       │                     ┌─────▼─────┐          │
-│       │                     │ Database  │          │
-│       │                     │  Lookup   │          │
-│       │                     └─────┬─────┘          │
-│       │                           │                 │
-│       │◀──── Return Details ──────┤                 │
-│       │                           │                 │
-│   ✅ Valid                    ❌ Invalid           │
-│                                                      │
-└──────────────────────────────────────────────────────┘
-```
-
-## 🛠️ Development
-
-### Module Ownership
-
-| Module | Owner | Description |
-|--------|-------|-------------|
-| Frontend | @frontend-team | Streamlit dashboard & UI |
-| Auth Service | @auth-team | GitLab OAuth & sessions |
-| Certificate Service | @cert-team | PDF generation & QR codes |
-| Storage Service | @storage-team | File management |
-| Database | @data-team | Schema & migrations |
-| DevOps | @devops-team | Deployment & CI/CD |
-
-### Development Guidelines
-
-1. **Branch Strategy**
-   - `main` - Production ready code
-   - `develop` - Development branch
-   - `feature/*` - Feature branches
-   - `hotfix/*` - Critical fixes
-
-2. **Commit Convention**
-   ```
-   <type>(<scope>): <subject>
-   
-   Types: feat, fix, docs, style, refactor, test, chore
-   Example: feat(auth): add GitLab OAuth integration
-   ```
-
-3. **Code Review Process**
-   - All PRs require 1 approval
-   - Run tests before merging
-   - Update documentation
 
 ## 📊 Roadmap
 
-### Phase 1: MVP (Week 1)
-```
-Day 1-2: Foundation
-├── ✅ Project Setup
-├── 🔄 GitLab OAuth Integration
-└── 🔄 Database Schema
+<div align="center">
 
-Day 3-4: Core Features
-├── 🔄 Admin Panel
-├── 🔄 Certificate Generator
-└── 🔄 Verification System
-```
-
-### Phase 2: Enhancement (Week 2)
-```
-Day 5-6: Extended Features
-├── 🔄 Badge System
-├── 🔄 Email Notifications
-└── 🔄 Analytics Dashboard
+```mermaid
+gantt
+    title CertifyMe Development Timeline
+    dateFormat  YYYY-MM-DD
+    section Phase 1 MVP
+    Project Setup           :done,    p1, 2024-01-01, 1d
+    GitLab OAuth           :active,  p2, 2024-01-02, 2d
+    Certificate Generator   :         p3, 2024-01-03, 2d
+    Verification System    :         p4, 2024-01-04, 1d
+    section Phase 2
+    Badge System          :         p5, 2024-01-05, 2d
+    Email Notifications   :         p6, 2024-01-06, 1d
+    Analytics            :         p7, 2024-01-07, 1d
+    section Phase 3
+    Multi-Org Support    :         p8, 2024-01-08, 2d
 ```
 
-### Phase 3: Scale (Week 3)
-```
-Day 7-8: Platform Features
-├── 🔄 Multi-Organization Support
-├── 🔄 AI Skills Summary
-└── 🔄 Advanced Integrations
-```
+</div>
 
-## 🎨 Certificate Template
+## 🎨 Certificate Sample
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                      [LOGO]                            │
-│                                                         │
-│              CERTIFICATE OF COMPLETION                 │
-│                                                         │
-│                 This is to certify that                │
-│                                                         │
-│                    [PARTICIPANT NAME]                  │
-│                                                         │
-│          has successfully completed the                │
-│                                                         │
-│                   [WORKSHOP TITLE]                     │
-│                                                         │
-│                    on [DATE]                          │
-│                                                         │
-│     Topics Covered: [TOPIC 1, TOPIC 2, TOPIC 3]      │
-│                                                         │
-│   ┌────────┐                              ┌─────────┐ │
-│   │   QR   │    [SIGNATURE]               │  SEAL   │ │
-│   │  CODE  │    Issued by: [ORG]          │         │ │
-│   └────────┘    Cert ID: [UNIQUE_ID]      └─────────┘ │
-└─────────────────────────────────────────────────────────┘
+<div align="center">
+
+<img src="https://via.placeholder.com/600x400/f8f9fa/495057?text=Certificate+Template" alt="Certificate Template" width="600">
+
+**Features:** QR Code • Unique ID • Digital Signature • Verifiable Online
+
+</div>
+
+## 🛠️ Development
+
+### 👥 Module Ownership
+
+| Module | Team | Focus |
+|--------|------|--------|
+| Frontend | @frontend-team | UI/UX |
+| Backend | @backend-team | APIs |
+| Auth | @auth-team | Security |
+| Certificates | @cert-team | Generation |
+| DevOps | @devops-team | Deployment |
+
+### 🔄 Workflow
+
+```mermaid
+graph LR
+    A[Feature Branch] -->|Code| B[Pull Request]
+    B -->|Review| C[Testing]
+    C -->|Pass| D[Merge to Develop]
+    D -->|Release| E[Production]
 ```
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-### How to Contribute
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+**Quick Steps:**
+1. 🍴 Fork the repo
+2. 🎯 Create feature branch
+3. 📝 Commit changes
+4. 🚀 Push to branch
+5. 🎤 Open Pull Request
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- SoAI Community for the initiative
-- Contributors and maintainers
-- Open source libraries used in this project
+MIT License - see [LICENSE](LICENSE) file.
 
 ## 📞 Contact
 
-- **Project Lead**: [Your Name]
-- **Email**: certifyme@soai.org
-- **GitLab**: https://gitlab.com/soai/certifyme
-- **Documentation**: https://docs.certifyme.soai.org
+**Project Lead:** Jakku Amruth  
+**Email:** amruthjakku@gmail.com  
+**GitLab:** https://gitlab.com/soai/certifyme  
 
 ---
 
 <div align="center">
-  Made with ❤️ by the SoAI Community
+
+### 🌟 Star this repo if you find it helpful! 🌟
+
+Made with ❤️ by the **SoAI Community**
+
+[👥 Team](CONTRIBUTING.md) • [📚 Docs](docs/) • [🐛 Issues](https://gitlab.com/soai/certifyme/issues)
+
 </div>
